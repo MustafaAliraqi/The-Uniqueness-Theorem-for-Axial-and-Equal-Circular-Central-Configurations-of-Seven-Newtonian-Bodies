@@ -2,10 +2,20 @@
 
 Author: **Mustafa Tawfiq**
 
+![Overview of the proof](docs/overview.svg)
+
 **Theorem (computer-assisted).** The only centered co-circular central configuration of seven positive
 Newtonian masses is the regular heptagon with equal masses, up to rotation, reflection and relabelling.
 
-Status: submitted for human review. Not refereed, and not formalised in a proof assistant.
+Status: awaiting human review. Not refereed, and not formalised in a proof assistant.
+
+## How the proof works
+
+1. For fixed angles the equations are linear in the masses.
+2. Wang's criterion and an exact rational bound give every mass > 1/64 (total mass 1).
+3. Hence every angular gap is larger than 2.6e-4 rad.
+4. The whole remaining angle space is excluded, except a tiny neighbourhood of the regular heptagon.
+5. A Krawczyk test shows that the neighbourhood contains only the regular heptagon with equal masses.
 
 ## Contents
 
@@ -15,6 +25,7 @@ Status: submitted for human review. Not refereed, and not formalised in a proof 
 | `code/cert2.py`, `code/cert.py` | exclusion on the angle space; writes the tree and all certificates (python-flint/Arb) |
 | `code/krawczyk.py`, `code/kmass2.py` | mass enclosure and Krawczyk test near the regular heptagon |
 | `code/verify.py` | second checker: `mpmath` intervals and exact rationals, no python-flint or SciPy |
+| `docs/overview.svg` | one-page picture of the argument |
 
 This version replaces an earlier draft whose interval bounds were wrong for some boxes. Please do not rely on
 earlier files in the history of this repository.
