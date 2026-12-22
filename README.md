@@ -1,2 +1,50 @@
-# The-Uniqueness-Theorem-for-Axial-and-Equal-Circular-Central-Configurations-of-Seven-Newtonian-Bodies
-The Uniqueness Theorem for Axial and Equal-Circular Central Configurations of Seven Newtonian Bodies The only solution is the regular heptagon with seven equal masses
+# Uniqueness of the centered co-circular central configuration of seven Newtonian bodies
+
+Author: **Mustafa Tawfiq**
+
+**Theorem (computer-assisted).** The only centered co-circular central configuration of seven positive
+Newtonian masses is the regular heptagon with equal masses, up to rotation, reflection and relabelling.
+
+Status: submitted for human review. Not refereed, and not formalised in a proof assistant.
+
+## Contents
+
+| Path | What it is |
+|---|---|
+| `paper/seven_bodies.tex` | the paper (compile with `pdflatex`, twice) |
+| `code/cert2.py`, `code/cert.py` | exclusion on the angle space; writes the tree and all certificates (python-flint/Arb) |
+| `code/krawczyk.py`, `code/kmass2.py` | mass enclosure and Krawczyk test near the regular heptagon |
+| `code/verify.py` | second checker: `mpmath` intervals and exact rationals, no python-flint or SciPy |
+
+This version replaces an earlier draft whose interval bounds were wrong for some boxes. Please do not rely on
+earlier files in the history of this repository.
+
+## Reproduce
+
+Python 3.12.
+
+```
+pip install -r requirements.txt
+cd code
+python3 cert2.py 270 1.2e-4     # repeat until it prints "stack 0"
+python3 kmass2.py               # PASS at r_theta = 0.0009
+python3 verify.py tree
+python3 verify.py domain
+python3 verify.py cert 280      # repeat until all certificate leaves are verified
+python3 verify.py sample
+python3 verify.py final
+```
+
+Expected: 54,949 leaves; 8,616 domain leaves and 45,689 certificate leaves with 0 failures; 644 kept boxes;
+Krawczyk `UNIQUE ZERO`; small-mass bound 0.374211339841 < 3/8. Exact counts may differ slightly with other
+library versions; what matters is that every check passes. The state files are Python pickles: only load files
+that you generated yourself.
+
+## Contributions and use of AI
+
+Mustafa Tawfiq initiated and directed the project and proposed the staged strategy. The greater part of the
+achievement (the proof, the code, the verification, the text and most suggestions) is due to **Claude**, an AI
+system by Anthropic (Claude Sonnet 5.5 and 5.6), and the author credits it accordingly. An AI system cannot be
+listed as an author or take responsibility; the author takes responsibility for the content.
+
+The variational criterion used here is due to Z. Wang (arXiv:2211.14820), building on Cors, Hall and Roberts.
