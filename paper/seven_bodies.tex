@@ -1,0 +1,274 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newcommand{\one}{\mathbf 1}
+
+\title{Uniqueness of the centered co-circular central configuration\\ of seven Newtonian bodies: a computer-assisted proof}
+\author{Mustafa Tawfiq\thanks{See the statement on contributions and the use of AI in Section~\ref{sec:ai}.}}
+\date{December 2026}
+
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove, with computer assistance, that the regular heptagon with equal masses is the only central configuration of
+seven positive Newtonian masses lying on a circle whose centre is the centre of mass. This answers Chenciner's question for
+$n=7$; the cases $n\le 6$ were previously known. We use Wang's variational criterion to bound every mass from below by
+$1/64$, deduce a lower bound for the angular separation of the bodies, exclude the whole remaining angle space except a
+small neighbourhood of the regular heptagon by linear relaxations with certificates verified in interval arithmetic, and
+settle that neighbourhood by a Krawczyk uniqueness test. The certificates are re-verified by a second program using a
+different arithmetic library and exact rational numbers.
+\end{abstract}
+
+\section{Introduction}
+Chenciner \cite{chen} asked whether the regular $n$-gon with equal masses is the only central configuration of the
+$n$-body problem in which all bodies lie on a circle centred at the centre of mass (a \emph{centered co-circular central
+configuration}); it is Problem~12 of \cite{acs}. Hampton settled $n=4$ \cite{ham4}. Cors, Hall and Roberts \cite{chr}
+showed that for given masses in a given cyclic order such a configuration is unique if it exists, and settled the vortex
+analogue. Llibre and Valls treated $n=5$ \cite{lv}, and Wang \cite{wang} proved uniqueness for all $n\le6$. For general
+$n$ there is no such configuration with exactly one mass different from the others \cite{cv}, nor, for odd $n$, with all
+masses equal but two \cite{wang}; and Hampton proved local uniqueness near equal masses \cite{ham-iso}.
+
+\begin{theorem}\label{thm:main}
+The only centered co-circular central configuration of seven positive Newtonian masses is the regular heptagon with equal
+masses, up to rotation, reflection and relabelling.
+\end{theorem}
+
+Wang's criterion proves uniqueness when $\frac1n\sum_{j=1}^{n-1}\csc(j\pi/n)\le\frac54$. For $n=7$ the left side is
+$1.317\ldots$, so a further argument is needed.
+
+\paragraph{Idea.} With the points at angles $\theta_i$, the equations are \emph{linear in the masses}: a tangential
+part $\sum_j m_j\sin d_{ij}/|\sin(d_{ij}/2)|^3=0$, a radial part $\lambda=\sum_j m_j/(4|\sin(d_{ij}/2)|)$ for all $i$,
+and the centre of mass conditions, where $d_{ij}=\theta_j-\theta_i$. One therefore has to exclude every set of angles for
+which this linear system has a positive solution, except the regular heptagon. Positivity is strengthened to
+$m_i\ge 1/64\cdot\sum_km_k$ (Section~\ref{sec:var}), which makes exclusion on boxes of angles by linear programming effective.
+
+\section{Setting and reduction}
+Let $q_i=(\cos\theta_i,\sin\theta_i)$, $i=1,\dots,7$, be distinct points and $m_i>0$ with $\sum m_i=1$ (no loss of
+generality). The configuration is centered co-circular central if $\sum_im_iq_i=0$ and for some $\lambda$
+\begin{equation}\label{cc}
+\sum_{j\ne i} m_j\,\frac{q_j-q_i}{|q_j-q_i|^{3}}=-\lambda\,q_i\qquad(i=1,\dots,7).
+\end{equation}
+Put $B(d)=\dfrac{\sin d}{8|\sin(d/2)|^{3}}$ and $R(d)=\dfrac{1}{4|\sin(d/2)|}$. For $d\in(0,2\pi)$,
+$B(d)=\dfrac{\cos(d/2)}{4\sin^{2}(d/2)}$ is strictly decreasing, and $R(d)\ge\frac14$ with equality only at $d=\pi$.
+
+\begin{lemma}\label{lem:red}
+Equation \eqref{cc} is equivalent to
+$\text{\rm(T)}\ \sum_{j\ne i} m_jB(d_{ij})=0$ and $\text{\rm(R)}\ \sum_{j\ne i} m_jR(d_{ij})=\lambda$ for all $i$. In particular $\lambda>0$.
+\end{lemma}
+\begin{proof}
+Take the components of \eqref{cc} along $(-\sin\theta_i,\cos\theta_i)$ and along $q_i$, using
+$(q_j-q_i)\cdot(-\sin\theta_i,\cos\theta_i)=\sin d_{ij}$, $(q_j-q_i)\cdot q_i=-2\sin^2(d_{ij}/2)$ and
+$|q_j-q_i|=2|\sin(d_{ij}/2)|$.
+\end{proof}
+
+\section{Variational tools and a lower bound for the masses}\label{sec:var}
+Label the bodies in angular order and rotate so that $\theta$ lies in the convex open set
+$\mathcal C=\{0=\theta_1<\theta_2<\dots<\theta_7<2\pi\}$. Let $g(x)=\frac{1}{2\sin(x/2)}+\frac{1-\cos x}{8}$ on $(0,2\pi)$,
+$H_{ij}(\theta)=g(|\theta_j-\theta_i|)$, $H_{ii}=0$, and $f(m,\theta)=\frac12m^TH(\theta)m$. Then $f=U+\frac1{16}V$, where
+$U=\sum_{i<j}m_im_j/r_{ij}$, $V=\sum_{i<j}m_im_jr_{ij}^2=(\sum m_i)^2-|\sum m_iq_i|^2$ and $r_{ij}=|q_i-q_j|$.
+Since $g'(x)=-\cos(x/2)\,(1-\sin^3(x/2))/(4\sin^2(x/2))$, the minimum of $g$ is $g(\pi)=3/4$, attained only at $\pi$.
+The next two lemmas are Wang's \cite[Lemma 2.2, Lemma 4.1, Corollary 4.2]{wang}, building on \cite{chr}; we include
+proofs for completeness.
+
+\begin{lemma}\label{lem:0}
+For $m>0$ the function $f(m,\cdot)$ has a unique minimiser $\theta_m\in\mathcal C$, the function $F(m)=f(m,\theta_m)$ is
+smooth with $\nabla F(m)=H(\theta_m)m$, and if $(m,\theta)$ is a centered co-circular central configuration then
+$\theta=\theta_m$ and $H(\theta_m)m=(2\lambda+\frac18)\one$.
+\end{lemma}
+\begin{proof}
+A direct computation gives $8s^3g''(x)=2-s^2+s^3-2s^5$ with $s=\sin(x/2)$. The right side decreases on $[0,1]$ from $2$
+to $0$, so $g''>0$ except at $x=\pi$, where it vanishes. For $\varphi$ with $\varphi_1=0$,
+$D^2_\theta f[\varphi,\varphi]=\sum_{i<j}m_im_j\,g''(\theta_j-\theta_i)(\varphi_j-\varphi_i)^2$. Join two bodies if they are
+not antipodal. Each body has at most one antipode, so every vertex of this graph has degree at least $5$ and the graph is
+connected; hence the form vanishes only if $\varphi=0$. Thus $f(m,\cdot)$ is strictly convex on $\mathcal C$. It tends to
+$+\infty$ at the boundary of $\mathcal C$, where two bodies collide, so it has exactly one minimiser. Since the Hessian
+there is positive definite, the implicit function theorem gives smoothness of $\theta_m$, and
+$\partial F/\partial m_i=\partial f/\partial m_i$ because $\nabla_\theta f=0$.
+
+At a centered co-circular central configuration, $\partial U/\partial\theta_i=m_i\sum_jm_jB(d_{ij})=0$ by (T), and
+$\partial V/\partial\theta_i=0$ because $\sum m_jq_j=0$. So $\theta$ is a critical point, hence the minimiser. Finally
+$\sum_jm_jr_{ij}^2=2$ and $\sum_jm_j/r_{ij}=2\lambda$ by (R), so $(Hm)_i=\sum_jm_j(1/r_{ij}+r_{ij}^2/16)=2\lambda+\frac18$.
+\end{proof}
+
+\begin{lemma}\label{lem:1}
+If $(m,\theta)$ is a centered co-circular central configuration with masses not all equal, then $F(m)>3/8$.
+\end{lemma}
+\begin{proof}
+Let $H=H(\theta_m)$; by Lemma~\ref{lem:0}, $Hm=\kappa\one$ with $\kappa=m^THm=2F(m)$. Suppose $\kappa\le3/4$ and put
+$A=\kappa\one\one^T-H$. Then $Am=0$, and for $i\ne j$, $A_{ij}=\kappa-g(|\theta_j-\theta_i|)\le\frac34-g(\pi)=0$, with
+equality only if bodies $i,j$ are antipodal. With $z_i=m_i\xi_i$ one has
+$z^TAz=-\frac12\sum_{i\ne j}A_{ij}m_im_j(\xi_i-\xi_j)^2\ge0$, and by connectedness equality holds only if $\xi$ is constant.
+Hence $A$ is positive semidefinite with kernel spanned by $m$. Let $P$ be the cyclic shift and $y=Pm-m$. Since $7$ is prime
+and $m$ is not constant, $y\ne0$, and $\one^Ty=0$, so $y^THy=-y^TAy<0$. Cyclic relabelling maps $\mathcal C$ to itself
+(after a rotation) and preserves $f$, so $F(Pm)=F(m)$. Therefore
+\[
+F(m)=F(Pm)\le f(Pm,\theta_m)=F(m)+\kappa\,\one^Ty+\tfrac12y^THy<F(m),
+\]
+a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:2}
+Let $m>0$, $\sum m_i=1$. If $F(m)>3/8$ then $m_i>1/64$ for every $i$.
+\end{lemma}
+\begin{proof}
+By cyclic invariance it suffices to show $F(m)<3/8$ when $m_7\le1/64$. Let $\theta^*\in\mathcal C$ place bodies
+$1,\dots,6$ at the vertices $0^\circ,60^\circ,\dots,300^\circ$ and body $7$ at $330^\circ$, and let $\widehat H$ be a
+symmetric rational matrix with zero diagonal and $\widehat H_{ij}\ge H_{ij}(\theta^*)$, obtained from interval enclosures.
+Then $F(m)\le f(m,\theta^*)\le q(m)=\frac12m^T\widehat Hm$. We compute $Q=\max q$ over the polytope
+$P=\{m\ge0,\ \sum m_i=1,\ m_7\le1/64\}$ exactly. A maximiser lies in the relative interior of some face $E$ of $P$ and is
+there a stationary point of $q$ on the affine hull of $E$: with $I$ the set of free indices, $(\widehat Hm)_i=\nu$
+$(i\in I)$ and $\sum m_i=1$. If this linear system is singular, there is $\delta\ne0$ supported on $I$ with
+$\sum\delta_i=0$ and $(\widehat H\delta)_i=\nu'$ on $I$; then
+$q(m+t\delta)=q(m)+t\nu\sum\delta_i+\frac{t^2}{2}\nu'\sum\delta_i=q(m)$, and moving until the boundary of $E$ is reached
+gives a maximiser on a smaller face. Hence $Q$ is the largest value of $q$ at the solutions, lying in $P$, of the
+nonsingular systems over all faces (including the vertices). Solving all of them in exact rational arithmetic gives
+$Q=0.374211339841\ldots<3/8$.
+\end{proof}
+
+\begin{corollary}\label{cor:mass}
+In every centered co-circular central configuration with $\sum m_i=1$ one has $m_i>1/64$.
+\end{corollary}
+\begin{proof}
+If the masses are equal, $m_i=1/7$. Otherwise apply Lemmas~\ref{lem:1} and \ref{lem:2}.
+\end{proof}
+
+\section{A lower bound for the gaps}
+Let $g_1,\dots,g_7$ be the gaps $g_i=\theta_{i+1}-\theta_i$ (indices modulo $7$, angles modulo $2\pi$).
+
+\begin{lemma}\label{lem:half}
+Every gap is smaller than $\pi$.
+\end{lemma}
+\begin{proof}
+Otherwise all points lie on a closed arc of length at most $\pi$. If $e$ is the direction of its midpoint, then
+$q_j\cdot e\ge0$, strictly for at least five $j$, so $e\cdot\sum m_jq_j>0$.
+\end{proof}
+
+\begin{lemma}\label{lem:gap}
+Neighbouring gaps satisfy $g_i\ge g_{i-1}/15$ and $g_{i-1}\ge g_i/15$. Consequently every gap is at least
+$\dfrac{2\pi/7}{15^3}>2.6\cdot10^{-4}$.
+\end{lemma}
+\begin{proof}
+If $g_i\ge\pi/2$ the first inequality is clear, so let $g_i<\pi/2$. In (T) for body $i$, the bodies at counter-clockwise
+distance less than $\pi$ contribute positively, those at clockwise distance less than $\pi$ negatively, and an antipode
+contributes zero. Body $i+1$ is in the first group, so the positive part is at least $m_{i+1}B(g_i)\ge\mu B(g_i)$ with
+$\mu=1/64$. Hence the second group is non-empty, so $g_{i-1}<\pi$; its total mass is at most $1-2\mu$ and each clockwise
+distance in it is at least $g_{i-1}$. Thus $\mu B(g_i)<(1-2\mu)B(g_{i-1})$, that is $B(g_i)<62\,B(g_{i-1})$. Since
+$B(x)\ge 1/(\sqrt2x^2)$ for $x<\pi/2$ and $B(x)\le\pi^2/(4x^2)$ for $x<\pi$, we get
+$g_i^2>4g_{i-1}^2/(62\sqrt2\,\pi^2)$, so $g_i>0.0679\,g_{i-1}>g_{i-1}/15$. The second inequality follows by reflection.
+The largest gap is at least $2\pi/7$ and every gap is at most three steps from it.
+\end{proof}
+
+\section{Exclusion on the angle space}\label{sec:excl}
+By cyclic relabelling and reflection we may assume $g_1=\max_kg_k$ and $g_2\ge g_7$. Hence $g_1\in[2\pi/7,\pi)$ and
+$g_k\in[2.6\cdot10^{-4},\pi)$. We subdivide into boxes in $(g_1,\dots,g_6)$, with $g_7=2\pi-\sum_{k\le6}g_k$ and
+$\theta_1=0$.
+
+\paragraph{Bounds on a box.} For $i<j$ the arc $d_{ij}$ equals $g_i+\dots+g_{j-1}$ and also $2\pi$ minus the sum of the
+complementary gaps (including $g_7$); intersecting the two enclosures keeps every arc bound inside $(0,2\pi)$. Interval
+arithmetic then gives rigorous bounds $B^-_{ij}\le B(d_{ij})\le B^+_{ij}$, $R^-_{ij}\le R(d_{ij})\le R^+_{ij}$ (using the
+monotonicity of $B$, and of $R$ on each side of $\pi$, with $R^-=\frac14$ if the arc may contain $\pi$), and bounds
+$\cos^\pm_j,\sin^\pm_j$; $B_{ji}=-B_{ij}$ and $R_{ji}=R_{ij}$. By Lemma~\ref{lem:red} and Corollary~\ref{cor:mass}, a
+central configuration with gaps in the box satisfies $m_j\ge\mu=1/64$, $\sum m_j=1$, and for all $i\ne k$
+\begin{gather*}
+\sum_jm_jB^-_{ij}\le\epsilon,\quad -\sum_jm_jB^+_{ij}\le\epsilon,\quad \sum_jm_j(R^-_{ij}-R^+_{kj})\le\epsilon,\\
+\sum_jm_j\cos^-_j\le\epsilon,\quad -\sum_jm_j\cos^+_j\le\epsilon,\quad
+\sum_jm_j\sin^-_j\le\epsilon,\quad -\sum_jm_j\sin^+_j\le\epsilon,
+\end{gather*}
+where $\epsilon=10^{-7}$ is a slack absorbing rounding in the coefficients. Write this as $Am\le b$ ($60$ rows).
+
+\begin{proposition}\label{prop:cert}
+If some $y\ge0$ satisfies $\mu\sum_jc_j+(1-7\mu)\min_jc_j>y^Tb$, where $c=A^Ty$, then the box contains no centered
+co-circular central configuration.
+\end{proposition}
+\begin{proof}
+On $\{m_j\ge\mu,\ \sum m_j=1\}$ one has $c^Tm\ge\mu\sum c_j+(1-7\mu)\min c_j$, while $Am\le b$ gives $c^Tm\le y^Tb$.
+\end{proof}
+
+\paragraph{Computation.} A box is discarded if it violates the ordering or the gap bounds (tested in interval
+arithmetic), or if a multiplier $y$, proposed by a floating-point linear program \cite{highs}, satisfies
+Proposition~\ref{prop:cert} when re-evaluated in ball arithmetic \cite{arb}; in the spirit of safe bounds for linear
+programming \cite{ns}, the floating-point solver is never trusted. Otherwise the box is bisected along its widest side,
+until its width is below $1.2\cdot10^{-4}$, when it is kept.
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+boxes examined & $109{,}897$\\
+discarded by the domain tests & $8{,}616$\\
+discarded by a verified certificate & $45{,}689$\\
+bisected & $54{,}948$\\
+kept & $644$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For all kept boxes, $\theta_k=\sum_{i<k}g_i$ satisfies $|\theta_{k+1}-2\pi k/7|\le 6.23\cdot10^{-4}$ $(k=1,\dots,6)$.
+
+\section{The neighbourhood of the regular heptagon}\label{sec:kraw}
+Let $x=(\theta_2,\dots,\theta_7,m_1,\dots,m_7)$ and let $\Phi(x)=0$ be the $13$ equations: (T) for $i\le6$,
+$\Lambda_k-\Lambda_1=0$ $(k=2,\dots,7)$ with $\Lambda_i=\sum_jm_jR(d_{ij})$, and $\sum m_j=1$. Every centered co-circular
+central configuration satisfies them; (T) for $i=7$ is redundant because $\sum_im_i\sum_jm_jB(d_{ij})\equiv0$ and $m_7>0$.
+
+\paragraph{Mass enclosure.} Let $X_\theta=\{|\theta_{k+1}-2\pi k/7|\le\rho,\ k=1,\dots,6\}$ with $\rho=9\cdot10^{-4}$. A
+solution with $\theta\in X_\theta$ satisfies $A(\theta)m=e_7$, where $A$ consists of rows $1$--$6$ of $(B(d_{ij}))$ and a
+row of ones. Let $C$ be an approximate inverse of $A$ at the centre, $m_0=Ce_7$, $M=I-CA(X_\theta)$ (an interval matrix)
+and $q=\|M\|_\infty<1$. Then $m-m_0=(I-CA(\theta))m$ gives $\|m-m_0\|_\infty\le\|Mm_0\|_\infty/(1-q)$. Evaluation yields
+$|m_i-1/7|\le r_m=0.00414$.
+
+\paragraph{Krawczyk test \cite{kraw}.} Let $X=X_\theta\times\{|m_i-1/7|\le r_m\}$, $c$ its centre, $C$ an approximate
+inverse of $D\Phi(c)$, $J(X)$ an interval enclosure of $D\Phi$ on $X$, and $K=c-C\Phi(c)+(I-CJ(X))(X-c)$. Interval
+evaluation gives $\max_i|K_i-c_i|/\mathrm{rad}_i\le0.886<1$. Hence $K\subset\mathrm{int}\,X$, and $\Phi$ has exactly one zero in
+$X$: the regular heptagon with equal masses.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Corollary~\ref{cor:mass} and Lemmas~\ref{lem:half}, \ref{lem:gap}, after relabelling the gap vector of a configuration
+lies in the domain of Section~\ref{sec:excl}. By Proposition~\ref{prop:cert} and the computation, it lies in a kept box.
+Hence $\theta\in X_\theta$, the masses satisfy $|m_i-1/7|\le r_m$, and $\Phi=0$. By the Krawczyk test the configuration is
+the regular heptagon with equal masses.
+\end{proof}
+
+\section{Verification and reproducibility}\label{sec:verify}
+The code is available at
+\href{https://github.com/MustafaAliraqi/The-Uniqueness-Theorem-for-Axial-and-Equal-Circular-Central-Configurations-of-Seven-Newtonian-Bodies}{the author's public GitHub repository for this paper} (account \texttt{MustafaAliraqi}).
+The program \texttt{cert2.py} (using \texttt{cert.py}; python-flint/Arb, SciPy) produces the subdivision tree and all
+multipliers in about five minutes on one processor core. A second program, \texttt{verify.py}, uses neither library: it
+re-derives all bounds with \texttt{mpmath} interval arithmetic and checks every certificate in exact rational arithmetic.
+It confirms that the $54{,}949$ leaves of the tree tile the initial box; that all $8{,}616$ domain leaves and $45{,}689$
+certificate leaves are valid (smallest exact margin $1.98\cdot10^{-9}$); that the $644$ kept boxes lie in $X_\theta$; the
+Krawczyk test (ratio $0.883$); and the bound $Q<3/8$ of Lemma~\ref{lem:2}. It also rejects multipliers taken from other
+boxes when applied to the box containing the true solution ($1{,}500$ trials) and a tree with a leaf removed, and its
+bounds passed a random test at genuine configurations ($1.47\cdot10^6$ comparisons). The two programs share the
+mathematical design of this paper, so they are a check of the computation, not an independent proof. The computation has
+not been formalised in a proof assistant.
+
+\section{Contributions and use of artificial intelligence}\label{sec:ai}
+Mustafa Tawfiq initiated and directed the project and proposed the staged strategy of exclusion, enclosure, sieving and
+re-enclosure. The greater part of the achievement --- the development of the proof, the computer code, the verification
+programs, the text and most of the suggestions --- is due to Claude, an AI system made by Anthropic (models Claude
+Sonnet~5.5 and~5.6), and the author wishes to credit it accordingly. As an AI system, Claude is not listed as an author and
+cannot take responsibility for the work; the author takes responsibility for the content of this paper.
+
+\begin{thebibliography}{99}
+\bibitem{acs} A. Albouy, H. E. Cabral, A. A. Santos, Some problems on the classical $n$-body problem, \emph{Celest. Mech. Dyn. Astron.} \textbf{113} (2012), 369--375.
+\bibitem{chen} A. Chenciner, Are there perverse choreographies?, in: \emph{New Advances in Celestial Mechanics and Hamiltonian Systems}, Kluwer/Plenum, New York, 2004, 63--76.
+\bibitem{chr} J. M. Cors, G. R. Hall, G. E. Roberts, Uniqueness results for co-circular central configurations for power-law potentials, \emph{Phys. D} \textbf{280--281} (2014), 44--47.
+\bibitem{cv} M. Corbera, C. Valls, On centered co-circular central configurations of the $n$-body problem, \emph{J. Dyn. Differ. Equ.} \textbf{31} (2019), 2053--2060.
+\bibitem{ham4} M. Hampton, Co-circular central configurations in the four-body problem, in: \emph{EQUADIFF 2003}, World Sci., 2005, 993--998.
+\bibitem{ham-iso} M. Hampton, Splendid isolation: local uniqueness of the centered co-circular relative equilibria in the $N$-body problem, \emph{Celest. Mech. Dyn. Astron.} \textbf{124} (2016), 145--153.
+\bibitem{lv} J. Llibre, C. Valls, The co-circular central configurations of the 5-body problem, \emph{J. Dyn. Differ. Equ.} \textbf{27} (2015), 55--67.
+\bibitem{wang} Z. Wang, On the centered co-circular central configurations for the $n$-body problem, arXiv:2211.14820.
+\bibitem{arb} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans. Comput.} \textbf{66} (2017), 1281--1292.
+\bibitem{highs} Q. Huangfu, J. A. J. Hall, Parallelizing the dual revised simplex method, \emph{Math. Program. Comput.} \textbf{10} (2018), 119--142.
+\bibitem{kraw} R. Krawczyk, Newton-Algorithmen zur Bestimmung von Nullstellen mit Fehlerschranken, \emph{Computing} \textbf{4} (1969), 187--201.
+\bibitem{ns} A. Neumaier, O. Shcherbina, Safe bounds in linear and mixed-integer linear programming, \emph{Math. Program.} \textbf{99} (2004), 283--296.
+\end{thebibliography}
+\end{document}
