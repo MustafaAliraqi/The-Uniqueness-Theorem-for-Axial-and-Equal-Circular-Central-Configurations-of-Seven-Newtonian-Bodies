@@ -20,5 +20,5 @@ bounds (including that the certificate inequalities bound each box) and the Kraw
 numerically with interval arithmetic by the programs in `code/`.
 
 Workflows: `lean.yml` builds these files, rejects `sorry`, `admit`, `native_decide` and user axioms and prints the
-axioms used. `verify.yml` (`ci/verify_all.sh`) additionally recomputes everything and lets the Lean kernel check the
-integer arithmetic of every certificate.
+axioms used. `verify.yml` (`ci/verify_all.sh`) additionally recomputes everything and lets the Lean kernel check
+the integer arithmetic of every certificate. The full workflow is documented in the repository-level README.
