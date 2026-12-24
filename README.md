@@ -3,6 +3,7 @@
 Author: **Mustafa Tawfiq**
 
 [![Lean check](https://github.com/MustafaAliraqi/The-Uniqueness-Theorem-for-Axial-and-Equal-Circular-Central-Configurations-of-Seven-Newtonian-Bodies/actions/workflows/lean.yml/badge.svg)](https://github.com/MustafaAliraqi/The-Uniqueness-Theorem-for-Axial-and-Equal-Circular-Central-Configurations-of-Seven-Newtonian-Bodies/actions/workflows/lean.yml)
+[![Full verification](https://github.com/MustafaAliraqi/The-Uniqueness-Theorem-for-Axial-and-Equal-Circular-Central-Configurations-of-Seven-Newtonian-Bodies/actions/workflows/verify.yml/badge.svg)](https://github.com/MustafaAliraqi/The-Uniqueness-Theorem-for-Axial-and-Equal-Circular-Central-Configurations-of-Seven-Newtonian-Bodies/actions/workflows/verify.yml)
 
 ![Overview of the proof](docs/overview.svg)
 
