@@ -2,12 +2,31 @@
 
 Author: **Mustafa Tawfiq**
 
+[![Lean check](https://github.com/MustafaAliraqi/The-Uniqueness-Theorem-for-Axial-and-Equal-Circular-Central-Configurations-of-Seven-Newtonian-Bodies/actions/workflows/lean.yml/badge.svg)](https://github.com/MustafaAliraqi/The-Uniqueness-Theorem-for-Axial-and-Equal-Circular-Central-Configurations-of-Seven-Newtonian-Bodies/actions/workflows/lean.yml)
+
 ![Overview of the proof](docs/overview.svg)
 
 **Theorem (computer-assisted).** The only centered co-circular central configuration of seven positive
 Newtonian masses is the regular heptagon with equal masses, up to rotation, reflection and relabelling.
 
-Status: awaiting human review. Not refereed, and not formalised in a proof assistant.
+Status: awaiting human review. Not refereed. Only parts of the argument are formalised in Lean (see below).
+
+## Verified by Lean on GitHub
+
+The `Lean check` workflow builds `lean/` with Lean 4.37.1, with no `sorry` and no `native_decide`. The theorems
+use only the standard axioms (`propext`, `Classical.choice`, `Quot.sound`):
+
+| Lean theorem | What is verified |
+|---|---|
+| `small_mass` | `f < 3/8` when one mass is at most 1/64 (the bounds on `H(θ*)` are taken as given) |
+| `masses_large` | every mass exceeds 1/64, given the variational hypotheses |
+| `subthreshold` | the algebraic step of Wang's threshold lemma |
+| `certificate_sound`, `check_sound` | the certificate test is sound |
+| `covered`, `main_conditional` | the bisection tree covers the root box; final assembly |
+| `gap_lower` | neighbouring gaps within a factor 15 bound every gap from below |
+
+The trigonometric bounds, the variational lemma and the Krawczyk test enter these theorems as hypotheses. They are
+checked by the Python programs, not by Lean. Details: [`lean/README.md`](lean/README.md).
 
 ## How the proof works
 
@@ -26,6 +45,9 @@ Status: awaiting human review. Not refereed, and not formalised in a proof assis
 | `code/krawczyk.py`, `code/kmass2.py` | mass enclosure and Krawczyk test near the regular heptagon |
 | `code/verify.py` | second checker: `mpmath` intervals and exact rationals, no python-flint or SciPy |
 | `docs/overview.svg` | one-page picture of the argument |
+| `paper/seven_bodies_submission 2.pdf` | the compiled paper |
+| `lean/` | the Lean 4 check |
+| `ci/verify_all.sh` | runs every computation and checks every certificate's arithmetic in Lean |
 
 This version replaces an earlier draft whose interval bounds were wrong for some boxes. Please do not rely on
 earlier files in the history of this repository.
