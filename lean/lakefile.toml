@@ -1,0 +1,5 @@
+name = "CC7"
+defaultTargets = ["CC7"]
+
+[[lean_lib]]
+name = "CC7"
