@@ -2,13 +2,15 @@
 
 Author: **Mustafa Tawfiq**
 
-[![Lean check](https://github.com/MustafaAliraqi/The-Uniqueness-Theorem-for-Axial-and-Equal-Circular-Central-Configurations-of-Seven-Newtonian-Bodies/actions/workflows/lean.yml/badge.svg)](https://github.com/MustafaAliraqi/The-Uniqueness-Theorem-for-Axial-and-Equal-Circular-Central-Configurations-of-Seven-Newtonian-Bodies/actions/workflows/lean.yml)
-[![Full verification](https://github.com/MustafaAliraqi/The-Uniqueness-Theorem-for-Axial-and-Equal-Circular-Central-Configurations-of-Seven-Newtonian-Bodies/actions/workflows/verify.yml/badge.svg)](https://github.com/MustafaAliraqi/The-Uniqueness-Theorem-for-Axial-and-Equal-Circular-Central-Configurations-of-Seven-Newtonian-Bodies/actions/workflows/verify.yml)
+[![Lean check](https://github.com/MustafaAliraqi/centered-cocircular-central-configurations-seven-bodies/actions/workflows/lean.yml/badge.svg)](https://github.com/MustafaAliraqi/centered-cocircular-central-configurations-seven-bodies/actions/workflows/lean.yml)
+[![Full verification](https://github.com/MustafaAliraqi/centered-cocircular-central-configurations-seven-bodies/actions/workflows/verify.yml/badge.svg)](https://github.com/MustafaAliraqi/centered-cocircular-central-configurations-seven-bodies/actions/workflows/verify.yml)
 
-![Overview of the proof](docs/overview.svg)
+![The regular heptagon, the key bounds of the proof, and how each step is checked](docs/overview.svg)
 
 **Theorem (computer-assisted).** The only centered co-circular central configuration of seven positive
 Newtonian masses is the regular heptagon with equal masses, up to rotation, reflection and relabelling.
+
+**Paper:** [`paper/seven_bodies.pdf`](paper/seven_bodies.pdf) ([LaTeX source](paper/seven_bodies.tex))
 
 Status: awaiting human review. Not refereed. Only parts of the argument are formalised in Lean (see below).
 
@@ -16,6 +18,24 @@ Status: awaiting human review. Not refereed. Only parts of the argument are form
 ([hexagon:2610.00526v1](https://hexagonmath.org/2610.00526v1), not yet refereed) states the result for every `n ≥ 3` by an
 analytic argument. If it is correct, the theorem here is the case `n = 7` of it, and this work does not claim to be first.
 The computer-assisted proof in this repository does not rely on it.
+
+## Latest verification results
+
+From the `Full verification` run on GitHub Actions of 25 December 2026, in which all checks passed:
+
+| Check | Result |
+|---|---|
+| Subdivision tree | 54,949 leaves tile the root box exactly (54,948 splits) |
+| Domain leaves | 8,616 checked, 0 failures |
+| Certificate leaves (second checker, exact rationals) | 45,689 / 45,689, 0 failures, smallest exact margin 1.977e-9 |
+| Boxes kept near the heptagon | 644, all within 6.23e-4 rad of the regular heptagon |
+| Krawczyk test | unique zero (worst ratio 0.883 < 1), masses within 0.00414 of 1/7 |
+| Small-mass bound | 0.374211339841 < 3/8 |
+| Negative tests | 0 of 1,500 foreign certificates accepted; a removed leaf is detected |
+| Lean kernel | arithmetic of all 45,689 certificates checked in 115 files, no axioms |
+
+The Lean kernel check of the certificates covers their integer arithmetic. The coefficients are computed by the Python
+program, so it does not show that the inequalities bound each box.
 
 ## Verified by Lean on GitHub
 
@@ -51,7 +71,7 @@ checked by the Python programs, not by Lean. Details: [`lean/README.md`](lean/RE
 | `code/krawczyk.py`, `code/kmass2.py` | mass enclosure and Krawczyk test near the regular heptagon |
 | `code/verify.py` | second checker: `mpmath` intervals and exact rationals, no python-flint or SciPy |
 | `code/negative_tests.py` | checks that the second checker rejects wrong certificates and an incomplete tree |
-| `docs/overview.svg` | one-page picture of the argument |
+| `docs/overview.svg` | one-page picture of the argument and of what is checked |
 | `paper/seven_bodies.pdf` | the compiled paper |
 | `lean/` | the Lean 4 check |
 | `ci/verify_all.sh` | runs every computation and checks every certificate's arithmetic in Lean |
@@ -74,7 +94,10 @@ python3 verify.py cert 280      # repeat until all certificate leaves are verifi
 python3 verify.py sample
 python3 verify.py final
 python3 negative_tests.py
+cd ../lean && lake build         # the Lean theorems (the toolchain is pinned in lean-toolchain)
 ```
+
+The `Full verification` workflow runs `ci/verify_all.sh`, which also lets the Lean kernel check every certificate.
 
 Expected: 54,949 leaves; 8,616 domain leaves and 45,689 certificate leaves with 0 failures; 644 kept boxes;
 Krawczyk `UNIQUE ZERO`; small-mass bound 0.374211339841 < 3/8. Exact counts may differ slightly with other
