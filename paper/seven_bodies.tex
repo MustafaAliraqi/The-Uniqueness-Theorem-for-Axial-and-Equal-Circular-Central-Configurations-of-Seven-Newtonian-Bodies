@@ -21,9 +21,11 @@
 \maketitle
 
 \begin{abstract}
-We prove, with computer assistance, that the regular heptagon with equal masses is the only central configuration of
-seven positive Newtonian masses lying on a circle whose centre is the centre of mass. This answers Chenciner's question for
-$n=7$; the cases $n\le 6$ were previously known. We use Wang's variational criterion to bound every mass from below by
+We give a computer-assisted proof that the regular heptagon with equal masses is the only central configuration of
+seven positive Newtonian masses lying on a circle whose centre is the centre of mass. This is the case $n=7$ of
+Chenciner's question. The cases $n\le 6$ were previously known, and a recent manuscript of Wu, which to our knowledge has
+not yet been refereed, states an analytic answer for every $n$; the present proof uses a different method and does not
+depend on it. We use Wang's variational criterion to bound every mass from below by
 $1/64$, deduce a lower bound for the angular separation of the bodies, exclude the whole remaining angle space except a
 small neighbourhood of the regular heptagon by linear relaxations with certificates verified in interval arithmetic, and
 settle that neighbourhood by a Krawczyk uniqueness test. The certificates are re-verified by a second program using a
@@ -37,7 +39,8 @@ configuration}); it is Problem~12 of \cite{acs}. Hampton settled $n=4$ \cite{ham
 showed that for given masses in a given cyclic order such a configuration is unique if it exists, and settled the vortex
 analogue. Llibre and Valls treated $n=5$ \cite{lv}, and Wang \cite{wang} proved uniqueness for all $n\le6$. For general
 $n$ there is no such configuration with exactly one mass different from the others \cite{cv}, nor, for odd $n$, with all
-masses equal but two \cite{wang}; and Hampton proved local uniqueness near equal masses \cite{ham-iso}.
+masses equal but two \cite{wang}; and Hampton proved local uniqueness near equal masses \cite{ham-iso}. Tang and Zhu \cite{tz} excluded further
+patterns of unequal masses.
 
 \begin{theorem}\label{thm:main}
 The only centered co-circular central configuration of seven positive Newtonian masses is the regular heptagon with equal
@@ -46,6 +49,12 @@ masses, up to rotation, reflection and relabelling.
 
 Wang's criterion proves uniqueness when $\frac1n\sum_{j=1}^{n-1}\csc(j\pi/n)\le\frac54$. For $n=7$ the left side is
 $1.317\ldots$, so a further argument is needed.
+
+\paragraph{Relation to Wu's manuscript.} A manuscript of Wu \cite{wu}, dated October 2026, states that the regular
+$n$-gon with equal masses is the only centered co-circular central configuration for every $n\ge3$. The proof is analytic,
+and its author states that it was developed with AI agents and has not received an independent human expert review. If it
+is correct, Theorem~\ref{thm:main} is a special case of it. The argument given here does not rely on that manuscript and
+uses a different method, so it provides separate evidence for the case $n=7$.
 
 \paragraph{Idea.} With the points at angles $\theta_i$, the equations are \emph{linear in the masses}: a tangential
 part $\sum_j m_j\sin d_{ij}/|\sin(d_{ij}/2)|^3=0$, a radial part $\lambda=\sum_j m_j/(4|\sin(d_{ij}/2)|)$ for all $i$,
@@ -244,11 +253,19 @@ multipliers in about five minutes on one processor core. A second program, \text
 re-derives all bounds with \texttt{mpmath} interval arithmetic and checks every certificate in exact rational arithmetic.
 It confirms that the $54{,}949$ leaves of the tree tile the initial box; that all $8{,}616$ domain leaves and $45{,}689$
 certificate leaves are valid (smallest exact margin $1.98\cdot10^{-9}$); that the $644$ kept boxes lie in $X_\theta$; the
-Krawczyk test (ratio $0.883$); and the bound $Q<3/8$ of Lemma~\ref{lem:2}. It also rejects multipliers taken from other
-boxes when applied to the box containing the true solution ($1{,}500$ trials) and a tree with a leaf removed, and its
-bounds passed a random test at genuine configurations ($1.47\cdot10^6$ comparisons). The two programs share the
-mathematical design of this paper, so they are a check of the computation, not an independent proof. The computation has
-not been formalised in a proof assistant.
+Krawczyk test (ratio $0.883$); and the bound $Q<3/8$ of Lemma~\ref{lem:2}. Its bounds passed a random test at genuine
+configurations ($1.47\cdot10^6$ comparisons). A third script, \texttt{negative\_tests.py}, checks that the verifier rejects
+wrong input: none of $1{,}500$ multiplier vectors taken from other boxes is accepted on the box containing the true
+solution, and a tree with a leaf removed is detected. The programs share the mathematical design of this paper, so they
+are a check of the computation, not an independent proof.
+
+Parts of the argument are also formalised in Lean~4 (directory \texttt{lean/}), without \texttt{sorry}: the soundness of
+the certificate test, the covering property of a bisection tree, the algebraic step of the threshold lemma
+(Lemma~\ref{lem:1}), the lower bound for the masses (Lemma~\ref{lem:2} and Corollary~\ref{cor:mass}), the passage from
+the ratios of neighbouring gaps to a minimal gap, and a conditional form of the final assembly. The trigonometric
+estimates, the variational facts and the Krawczyk test enter these theorems as hypotheses. In the repository's full
+verification workflow the Lean kernel also checks the integer arithmetic of every certificate, on coefficients computed
+by the Python program. The theorem as a whole is therefore not formally verified.
 
 \section{Contributions and use of artificial intelligence}\label{sec:ai}
 Mustafa Tawfiq initiated and directed the project and proposed the staged strategy of exclusion, enclosure, sieving and
@@ -265,7 +282,9 @@ cannot take responsibility for the work; the author takes responsibility for the
 \bibitem{ham4} M. Hampton, Co-circular central configurations in the four-body problem, in: \emph{EQUADIFF 2003}, World Sci., 2005, 993--998.
 \bibitem{ham-iso} M. Hampton, Splendid isolation: local uniqueness of the centered co-circular relative equilibria in the $N$-body problem, \emph{Celest. Mech. Dyn. Astron.} \textbf{124} (2016), 145--153.
 \bibitem{lv} J. Llibre, C. Valls, The co-circular central configurations of the 5-body problem, \emph{J. Dyn. Differ. Equ.} \textbf{27} (2015), 55--67.
-\bibitem{wang} Z. Wang, On the centered co-circular central configurations for the $n$-body problem, arXiv:2211.14820.
+\bibitem{tz} Z. Tang, S. Zhu, Perturbing masses: a study of centered co-circular central configurations in power-law $n$-body problems, \emph{Phys. D} \textbf{461} (2024), 134115.
+\bibitem{wang} Z. Wang, On the centered co-circular central configurations for the $n$-body problem, \emph{J. Differential Equations} \textbf{361} (2023), 376--390; arXiv:2211.14820 (the lemma numbers quoted here are those of the arXiv version).
+\bibitem{wu} C.-Y. Wu, Rigidity of Newtonian centered co-circular central configurations, preprint, October 2026, \href{https://hexagonmath.org/2610.00526v1}{hexagon:2610.00526v1}.
 \bibitem{arb} F. Johansson, Arb: efficient arbitrary-precision midpoint-radius interval arithmetic, \emph{IEEE Trans. Comput.} \textbf{66} (2017), 1281--1292.
 \bibitem{highs} Q. Huangfu, J. A. J. Hall, Parallelizing the dual revised simplex method, \emph{Math. Program. Comput.} \textbf{10} (2018), 119--142.
 \bibitem{kraw} R. Krawczyk, Newton-Algorithmen zur Bestimmung von Nullstellen mit Fehlerschranken, \emph{Computing} \textbf{4} (1969), 187--201.
