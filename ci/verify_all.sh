@@ -21,10 +21,12 @@ m = re.search(r"verified: (\d+) / (\d+) \| failures: (\d+)", open(sys.argv[1]).r
 sys.exit(0 if m and m[1] == m[2] and m[3] == "0" else 1)
 PY
 python3 verify.py sample | tee "$OUT/sample.log"; grep -q ", 0 violations" "$OUT/sample.log"
+python3 negative_tests.py | tee "$OUT/negative.log"; grep -q "^NEGATIVE TESTS OK" "$OUT/negative.log"
 python3 verify.py final  | tee "$OUT/final.log"
 grep -q "UNIQUE ZERO" "$OUT/final.log"; grep -q "< 3/8 : True" "$OUT/final.log"; grep -q "GMIN: True" "$OUT/final.log"
 note "$(cat "$OUT/tree.log") ; $(cat "$OUT/domain.log")"
 note "$(tail -1 "$OUT/cert.log")"
+note "$(grep -E "foreign|removed" "$OUT/negative.log" | tr '\n' ' ')"
 note "$(grep -E "survivors|Krawczyk|small-mass" "$OUT/final.log" | tr '\n' ' ')"
 
 # Lean kernel check of the arithmetic of every certificate

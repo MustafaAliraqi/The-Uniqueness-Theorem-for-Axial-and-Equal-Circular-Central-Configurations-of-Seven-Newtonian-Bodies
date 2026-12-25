@@ -12,6 +12,11 @@ Newtonian masses is the regular heptagon with equal masses, up to rotation, refl
 
 Status: awaiting human review. Not refereed. Only parts of the argument are formalised in Lean (see below).
 
+**Related work.** A manuscript by Chih-Yao Wu dated October 2026
+([hexagon:2610.00526v1](https://hexagonmath.org/2610.00526v1), not yet refereed) states the result for every `n ≥ 3` by an
+analytic argument. If it is correct, the theorem here is the case `n = 7` of it, and this work does not claim to be first.
+The computer-assisted proof in this repository does not rely on it.
+
 ## Verified by Lean on GitHub
 
 The `Lean check` workflow builds `lean/` with Lean 4.37.1, with no `sorry` and no `native_decide`. The theorems
@@ -45,8 +50,9 @@ checked by the Python programs, not by Lean. Details: [`lean/README.md`](lean/RE
 | `code/cert2.py`, `code/cert.py` | exclusion on the angle space; writes the tree and all certificates (python-flint/Arb) |
 | `code/krawczyk.py`, `code/kmass2.py` | mass enclosure and Krawczyk test near the regular heptagon |
 | `code/verify.py` | second checker: `mpmath` intervals and exact rationals, no python-flint or SciPy |
+| `code/negative_tests.py` | checks that the second checker rejects wrong certificates and an incomplete tree |
 | `docs/overview.svg` | one-page picture of the argument |
-| `paper/seven_bodies_submission 2.pdf` | the compiled paper |
+| `paper/seven_bodies.pdf` | the compiled paper |
 | `lean/` | the Lean 4 check |
 | `ci/verify_all.sh` | runs every computation and checks every certificate's arithmetic in Lean |
 
@@ -67,6 +73,7 @@ python3 verify.py domain
 python3 verify.py cert 280      # repeat until all certificate leaves are verified
 python3 verify.py sample
 python3 verify.py final
+python3 negative_tests.py
 ```
 
 Expected: 54,949 leaves; 8,616 domain leaves and 45,689 certificate leaves with 0 failures; 644 kept boxes;
@@ -81,4 +88,4 @@ achievement (the proof, the code, the verification, the text and most suggestion
 system by Anthropic (Claude Sonnet 5.5 and 5.6), and the author credits it accordingly. An AI system cannot be
 listed as an author or take responsibility; the author takes responsibility for the content.
 
-The variational criterion used here is due to Z. Wang (arXiv:2211.14820), building on Cors, Hall and Roberts.
+The variational criterion used here is due to Z. Wang (J. Differential Equations 361 (2023), 376–390; arXiv:2211.14820), building on Cors, Hall and Roberts.
